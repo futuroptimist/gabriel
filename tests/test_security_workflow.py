@@ -59,3 +59,28 @@ def test_requirements_exclude_scanner_only_semgrep_dependency() -> None:
     }
 
     assert "semgrep" not in requirements
+
+
+def test_python310_coverage_and_audit_remain_required() -> None:
+    """Use the newer audit tools without dropping Python 3.10 application checks."""
+    ci = yaml.safe_load(Path(".github/workflows/ci.yml").read_text(encoding="utf-8"))
+    coverage = yaml.safe_load(Path(".github/workflows/coverage.yml").read_text(encoding="utf-8"))
+    lint = ci["jobs"]["lint"]
+    coverage_job = coverage["jobs"]["coverage"]
+    assert "3.10" in lint["strategy"]["matrix"]["python-version"]
+    assert "3.10" in coverage_job["strategy"]["matrix"]["python-version"]
+    assert any("pytest --cov=gabriel" in step.get("run", "") for step in coverage_job["steps"])
+
+    (pre_commit,) = (step for step in lint["steps"] if step.get("name") == "Run pre-commit")
+    assert "pre-commit run --all-files" in pre_commit["run"]
+    (audit,) = (
+        step
+        for step in lint["steps"]
+        if step.get("name") == "Audit resolved Python 3.10 dependencies"
+    )
+    assert audit["if"] == "matrix.python-version == '3.10'"
+    assert "continue-on-error" not in audit
+    assert 'uv pip compile --python "$(command -v python)" requirements.txt' in audit["run"]
+    assert "--generate-hashes" in audit["run"]
+    assert "pip-audit --disable-pip --require-hashes" in audit["run"]
+    assert "--ignore-vuln" not in audit["run"]

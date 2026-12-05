@@ -31,7 +31,7 @@ jobs:
       - name: Install dependencies
         run: |
           uv pip install --system -r requirements.txt
-          uv pip install --system bandit flake8 ruff pre-commit semgrep
+          uv pip install --system bandit flake8 ruff semgrep
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -45,7 +45,17 @@ jobs:
       - name: Run viewer lint
         run: npm run lint
       - name: Run pre-commit
-        run: pre-commit run --all-files --show-diff-on-failure
+        run: |
+          uv tool install --python 3.11 --with 'filelock>=4.2.1' pre-commit
+          "$(uv tool dir --bin)"/pre-commit run --all-files --show-diff-on-failure
+      - name: Audit resolved Python 3.10 dependencies
+        if: matrix.python-version == '3.10'
+        run: |
+          requirements_file="$RUNNER_TEMP/gabriel-python310-audit.txt"
+          # Resolve the full dependency graph under the project interpreter,
+          # then audit every resolved pin from the newer tool interpreter.
+          uv pip compile --python "$(command -v python)" requirements.txt --generate-hashes --output-file "$requirements_file"
+          uvx --python 3.11 --with 'filelock>=4.2.1' pip-audit --disable-pip --require-hashes -r "$requirements_file"
       - name: Run Ruff
         run: ruff check --output-format=github .
       - name: Run Flake8
