@@ -53,7 +53,7 @@ def test_mkdocs_pages_deploys_only_when_pages_is_enabled() -> None:
     assert "build_type='${build_type:-unknown}', not 'workflow'" in pages_check["run"]  # nosec B101
 
     upload_step = next(
-        step for step in steps if step.get("uses") == "actions/upload-pages-artifact@v3"
+        step for step in steps if step.get("uses") == "actions/upload-pages-artifact@v5"
     )
     assert (
         upload_step["if"]
