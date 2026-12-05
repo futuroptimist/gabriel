@@ -40,6 +40,11 @@ jobs:
           else
             uv pip install --system -r requirements.txt
           fi
+      - name: Install spellchecker for Python 3.10 tests
+        if: runner.os == 'Linux' && matrix.python-version == '3.10'
+        run: |
+          uv tool install --python 3.11 --with 'soupsieve>=4.0' --with 'wcmatch>=11.2' pyspelling
+          uv tool dir --bin >> "$GITHUB_PATH"
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
