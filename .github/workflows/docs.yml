@@ -6,6 +6,7 @@ on:
       - 'README.md'
   pull_request:
     paths:
+      - '.github/workflows/docs.yml'
       - 'docs/**'
       - 'README.md'
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y aspell aspell-en
 
       - name: Spell check markdown & docs
-        run: uvx pyspelling -c .spellcheck.yaml
+        run: uvx --python 3.11 --with 'soupsieve>=4.0' --with 'wcmatch>=11.2' pyspelling -c .spellcheck.yaml
   linkcheck:
     runs-on: ubuntu-latest
     steps:
