@@ -89,7 +89,13 @@ npm run test:ci
 Pytest is configured to fail the run if coverage dips below 100%, keeping the suite honest as
 the codebase grows.
 
-Spell check documentation:
+Spell check documentation with Python 3.11 or newer. On Python 3.10, install the
+spellchecker separately:
+
+```bash
+uv tool install --python 3.11 --with 'soupsieve>=4.0' --with 'wcmatch>=11.2' pyspelling
+export PATH="$(uv tool dir --bin):$PATH"
+```
 
 ```bash
 pyspelling -c .spellcheck.yaml
@@ -795,7 +801,9 @@ runners to surface platform-specific issues before they reach `main`.
 pre-commit hooks also run `detect-secrets`, `trufflehog`, `pip-audit`, the `lychee` Markdown link
 checker, `pymarkdown`, and the custom `gabriel.prompt_lint` scanner to catch secrets, vulnerable
 dependencies, stale references, style regressions, and prompt-injection red flags in Markdown
-content.
+content. Run pre-commit under Python 3.11 or newer for the dependency audit tools.
+Gabriel and its test suite still support Python 3.10, and CI audits that resolved dependency set
+separately.
 The scheduled [`security.yml`](.github/workflows/security.yml) workflow re-runs CodeQL, Semgrep,
 and dependency audits every Monday at 06:00 UTC so regressions surface even during quieter weeks.
 Dependabot monitors Python dependencies, GitHub Actions workflows, and Docker base image updates weekly.
