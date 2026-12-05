@@ -71,13 +71,13 @@ def test_python310_coverage_and_audit_remain_required() -> None:
     assert "3.10" in coverage_job["strategy"]["matrix"]["python-version"]
     assert any("pytest --cov=gabriel" in step.get("run", "") for step in coverage_job["steps"])
 
-    (pre_commit,) = [step for step in lint["steps"] if step.get("name") == "Run pre-commit"]
+    (pre_commit,) = (step for step in lint["steps"] if step.get("name") == "Run pre-commit")
     assert "pre-commit run --all-files" in pre_commit["run"]
-    (audit,) = [
+    (audit,) = (
         step
         for step in lint["steps"]
         if step.get("name") == "Audit resolved Python 3.10 dependencies"
-    ]
+    )
     assert audit["if"] == "matrix.python-version == '3.10'"
     assert "continue-on-error" not in audit
     assert 'uv pip compile --python "$(command -v python)" requirements.txt' in audit["run"]

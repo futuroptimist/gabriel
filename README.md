@@ -94,6 +94,7 @@ spellchecker separately:
 
 ```bash
 uv tool install --python 3.11 --with 'soupsieve>=4.0' --with 'wcmatch>=11.2' pyspelling
+export PATH="$(uv tool dir --bin):$PATH"
 ```
 
 ```bash
