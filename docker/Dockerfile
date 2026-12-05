@@ -1,6 +1,11 @@
 ARG PYTHON_VERSION=3.11
 
 FROM python:${PYTHON_VERSION}-slim
+# Patch inherited Debian libraries until the slim base includes the security updates.
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends --only-upgrade \
+        libssl3t64 libzstd1 openssl openssl-provider-legacy && \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements-runtime.txt pyproject.toml README.md LICENSE ./
 COPY gabriel ./gabriel
