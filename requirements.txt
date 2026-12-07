@@ -18,7 +18,7 @@ mkdocs
 # mkdocstrings 1.0.7 fixed PyMdown 12.2 support but dropped Python 3.10.
 mkdocstrings[python]; python_version < "3.11"
 mkdocstrings[python]>=1.0.7; python_version >= "3.11"
-pymdown-extensions<12.2; python_version < "3.11"
+pymdown-extensions<12.4; python_version < "3.11"
 sphinx
 sphinx-autodoc-typehints
 keyring
