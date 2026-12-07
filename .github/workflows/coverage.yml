@@ -61,7 +61,7 @@ jobs:
           coverage-badge -o coverage.svg -f
       - name: Upload coverage reports to Codecov
         if: runner.os == 'Linux'
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Commit coverage badge
