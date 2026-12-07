@@ -26,6 +26,6 @@ hypothesis
 tomli
 pydocstyle
 pyyaml
-pymarkdownlnt==0.9.33
+pymarkdownlnt==0.9.41
 types-PyYAML
 PyYAML
