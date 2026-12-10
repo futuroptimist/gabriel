@@ -1,6 +1,20 @@
 ARG PYTHON_VERSION=3.11
 
 FROM python:${PYTHON_VERSION}-slim
+# Patch only the inherited Debian libraries. Bookworm slim uses libssl3;
+# Trixie slim uses libssl3t64 and splits out the legacy OpenSSL provider.
+RUN set -eu; \
+    if [ "$(dpkg-query -W -f='${db:Status-Status}' libssl3t64 2>/dev/null)" = installed ]; then \
+        set -- libssl3t64 libzstd1 openssl openssl-provider-legacy; \
+    else \
+        set -- libssl3 libzstd1 openssl; \
+    fi; \
+    for package in "$@"; do \
+        test "$(dpkg-query -W -f='${db:Status-Status}' "$package")" = installed; \
+    done; \
+    apt-get update --error-on=any; \
+    apt-get install -y --no-install-recommends --only-upgrade "$@"; \
+    rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements-runtime.txt pyproject.toml README.md LICENSE ./
 COPY gabriel ./gabriel

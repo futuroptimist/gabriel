@@ -17,7 +17,7 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y aspell aspell-en
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install uv
@@ -40,6 +40,11 @@ jobs:
           else
             uv pip install --system -r requirements.txt
           fi
+      - name: Install spellchecker for Python 3.10 tests
+        if: runner.os == 'Linux' && matrix.python-version == '3.10'
+        run: |
+          uv tool install --python 3.11 --with 'soupsieve>=4.0' --with 'wcmatch>=11.2' pyspelling
+          uv tool dir --bin >> "$GITHUB_PATH"
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -56,7 +61,7 @@ jobs:
           coverage-badge -o coverage.svg -f
       - name: Upload coverage reports to Codecov
         if: runner.os == 'Linux'
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Commit coverage badge

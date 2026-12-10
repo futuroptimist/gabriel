@@ -6,6 +6,7 @@ on:
       - 'README.md'
   pull_request:
     paths:
+      - '.github/workflows/docs.yml'
       - 'docs/**'
       - 'README.md'
   workflow_dispatch:
@@ -29,7 +30,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y aspell aspell-en
 
       - name: Spell check markdown & docs
-        run: uvx pyspelling -c .spellcheck.yaml
+        run: uvx --python 3.11 --with 'soupsieve>=4.0' --with 'wcmatch>=11.2' pyspelling -c .spellcheck.yaml
   linkcheck:
     runs-on: ubuntu-latest
     steps:
@@ -40,7 +41,7 @@ jobs:
           args: --config lychee.toml README.md docs/
       - name: Upload lychee report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lychee-report
           path: lychee/out.md
@@ -48,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
@@ -61,7 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: "pip"
@@ -75,7 +76,7 @@ jobs:
       - name: Copy Sphinx HTML into MkDocs site
         run: python scripts/build_sphinx_docs.py --output docs/_build/sphinx --site-dir site/sphinx --skip-build
       - name: Upload MkDocs artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mkdocs-site
           path: site

@@ -79,6 +79,8 @@ repos:
     rev: v2.9.0
     hooks:
       - id: pip-audit
+        language_version: python3.11
+        additional_dependencies: ["filelock>=4.2.1"]
         args: ["--requirement", "requirements.txt"]
   - repo: https://github.com/jackdewinter/pymarkdown
     rev: v0.9.16

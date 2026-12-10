@@ -6,10 +6,19 @@ pytest-cov
 detect-secrets
 publicsuffix2
 mypy
-pip-audit
-pyspelling
+# Audit tooling needs a patched filelock, which requires Python 3.11 or newer.
+pre-commit; python_version >= "3.11"
+pip-audit; python_version >= "3.11"
+filelock>=4.2.1; python_version >= "3.11"
+# Spellcheck dependencies with current security fixes need Python 3.11+.
+pyspelling; python_version >= "3.11"
+soupsieve>=4.0; python_version >= "3.11"
+wcmatch>=11.2; python_version >= "3.11"
 mkdocs
-mkdocstrings[python]
+# mkdocstrings 1.0.7 fixed PyMdown 12.2 support but dropped Python 3.10.
+mkdocstrings[python]; python_version < "3.11"
+mkdocstrings[python]>=1.0.7; python_version >= "3.11"
+pymdown-extensions<12.2; python_version < "3.11"
 sphinx
 sphinx-autodoc-typehints
 keyring
@@ -17,6 +26,6 @@ hypothesis
 tomli
 pydocstyle
 pyyaml
-pymarkdownlnt==0.9.32
+pymarkdownlnt==0.9.41
 types-PyYAML
 PyYAML
