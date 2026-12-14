@@ -15,7 +15,7 @@ jobs:
           - name: python
             pattern: '**/*.py'
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
       - uses: crate-ci/typos@v1
         with:
           files: ${{ matrix.pattern }}
