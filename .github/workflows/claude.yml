@@ -130,6 +130,21 @@ jobs:
           persist-credentials: false
           path: pr-workspace
 
+      - name: Set up isolated Sphinx tooling
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install docs dependencies from the trusted revision
+        run: |
+          set -euo pipefail
+          docs_venv="$RUNNER_TEMP/gabriel-sphinx"
+          python -m venv "$docs_venv"
+          "$docs_venv/bin/python" -m pip install \
+            -r trusted-workflow/requirements-runtime.txt \
+            -r trusted-workflow/requirements-sphinx.txt
+          printf 'GABRIEL_SPHINX_PYTHON=%s\n' "$docs_venv/bin/python" >> "$GITHUB_ENV"
+
       - name: Setup Python
         uses: actions/setup-python@v7
         with:
@@ -234,6 +249,21 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
+
+      - name: Set up isolated Sphinx tooling
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install docs dependencies from the trusted revision
+        run: |
+          set -euo pipefail
+          docs_venv="$RUNNER_TEMP/gabriel-sphinx"
+          python -m venv "$docs_venv"
+          "$docs_venv/bin/python" -m pip install \
+            -r trusted-workflow/requirements-runtime.txt \
+            -r trusted-workflow/requirements-sphinx.txt
+          printf 'GABRIEL_SPHINX_PYTHON=%s\n' "$docs_venv/bin/python" >> "$GITHUB_ENV"
 
       - name: Setup Python
         uses: actions/setup-python@v7
