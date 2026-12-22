@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +12,7 @@ def test_sphinx_builds_successfully(tmp_path: Path) -> None:
 
     result = subprocess.run(
         [
-            sys.executable,
+            os.environ.get("GABRIEL_SPHINX_PYTHON", sys.executable),
             "scripts/build_sphinx_docs.py",
             "--output",
             str(build_dir),

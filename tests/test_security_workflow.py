@@ -84,3 +84,57 @@ def test_python310_coverage_and_audit_remain_required() -> None:
     assert "--generate-hashes" in audit["run"]
     assert "pip-audit --disable-pip --require-hashes" in audit["run"]
     assert "--ignore-vuln" not in audit["run"]
+
+
+def test_sphinx_requirements_are_isolated_and_audited() -> None:
+    """Keep the application matrix and both development and docs audit scopes."""
+    from importlib import import_module
+
+    try:
+        toml = import_module("tomllib")
+    except ModuleNotFoundError:
+        toml = import_module("tomli")
+
+    project = toml.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+    docs = Path("requirements-sphinx.txt").read_text(encoding="utf-8").splitlines()
+    assert set(project["optional-dependencies"]["docs"]) == set(docs[1:])
+    assert project["requires-python"] == ">=3.10"
+    for path in ("requirements.txt", "requirements-runtime.txt"):
+        assert not any(
+            line.startswith(("sphinx", "docutils"))
+            for line in Path(path).read_text(encoding="utf-8").splitlines()
+        )
+
+    hooks = yaml.safe_load(Path(".pre-commit-config.yaml").read_text(encoding="utf-8"))
+    (audit_repo,) = (repo for repo in hooks["repos"] if repo["repo"].endswith("/pip-audit"))
+    assert {tuple(hook["args"]) for hook in audit_repo["hooks"]} == {
+        ("--requirement", "requirements.txt"),
+        ("--requirement", "requirements-sphinx.txt"),
+    }
+    assert {hook["language_version"] for hook in audit_repo["hooks"]} == {
+        "python3.11",
+        "python3.13",
+    }
+
+    security = yaml.safe_load(Path(".github/workflows/security.yml").read_text(encoding="utf-8"))
+    for job, requirements in (
+        ("dependency-audits", "requirements.txt"),
+        ("sphinx-dependency-audit", "requirements-sphinx.txt"),
+    ):
+        assert any(
+            step.get("run") == f"pip-audit --requirement {requirements}"
+            for step in security["jobs"][job]["steps"]
+        )
+
+    workflow = Path(".github/workflows/coverage.yml").read_text(encoding="utf-8")
+    coverage_job = yaml.safe_load(workflow)["jobs"]["coverage"]
+    assert coverage_job["strategy"]["matrix"]["python-version"] == ["3.10", "3.11"]
+    assert len(coverage_job["strategy"]["matrix"]["os"]) == 3
+    install = next(
+        step
+        for step in coverage_job["steps"]
+        if step.get("name") == "Install isolated Sphinx tooling"
+    )
+    assert "if" not in install
+    assert "uv venv --python 3.13" in install["run"]
+    assert "GABRIEL_SPHINX_PYTHON=" in install["run"]

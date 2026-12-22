@@ -55,6 +55,18 @@ jobs:
         run: npm ci
       - name: Run viewer tests
         run: npm run test:ci
+      - name: Install isolated Sphinx tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          venv="$RUNNER_TEMP/gabriel-sphinx"
+          uv venv --python 3.13 "$venv"
+          docs_python="$venv/bin/python"
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            docs_python="$(cygpath -w "$venv/Scripts/python.exe")"
+          fi
+          uv pip install --python "$docs_python" -r requirements-sphinx.txt .
+          printf 'GABRIEL_SPHINX_PYTHON=%s\n' "$docs_python" >> "$GITHUB_ENV"
       - name: Run tests with coverage
         run: |
           pytest --cov=gabriel --cov-report=term-missing --cov-report=xml

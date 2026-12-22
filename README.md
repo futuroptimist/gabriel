@@ -116,7 +116,9 @@ mkdocs serve
 ```
 
 Generate the Sphinx API documentation to view the autodoc pages locally (install the required
-extras with `pip install -r requirements.txt` or `pip install "gabriel[docs]"`):
+extras with `pip install "gabriel[docs]"` in a Python 3.13+ environment).
+Gabriel itself still supports Python 3.10+. For local full tests on Python 3.10 or
+3.11, set `GABRIEL_SPHINX_PYTHON` to the Python executable in that docs environment:
 
 ```bash
 python scripts/build_sphinx_docs.py --output docs/_build/sphinx
