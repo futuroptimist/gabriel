@@ -30,3 +30,18 @@ def test_sphinx_builds_successfully(tmp_path: Path) -> None:
 
     html = index_html.read_text(encoding="utf-8")
     assert "Gabriel API Reference" in html
+
+
+def test_missing_sphinx_points_to_docs_requirements() -> None:
+    root = Path(__file__).resolve().parents[1]
+    result = subprocess.run(
+        [sys.executable, "-S", "scripts/build_sphinx_docs.py", "--help"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "Python 3.13+" in result.stderr
+    assert "requirements-sphinx.txt" in result.stderr
+    assert "requirements.txt" not in result.stderr

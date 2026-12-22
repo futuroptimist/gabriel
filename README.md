@@ -61,7 +61,11 @@ credentials flow between local inference and token.place relaying.
 Gabriel requires Python 3.10 or later. Continuous integration pipelines exercise
 both Python 3.10 and 3.11 to keep compatibility tight. Clone the repository and
 run the bootstrap script to provision a virtual environment, install
-dependencies, and configure pre-commit hooks:
+dependencies, and configure pre-commit hooks. Before running the full hook suite,
+make both `python3.11` and `python3.13` available on your `PATH` (for example,
+`uv python install 3.11 3.13`). The script does not install these interpreters:
+the general dependency audit uses 3.11 and the Sphinx dependency audit uses 3.13,
+even if you do not build the docs.
 
 ```bash
 ./scripts/setup.sh
@@ -803,7 +807,8 @@ runners to surface platform-specific issues before they reach `main`.
 pre-commit hooks also run `detect-secrets`, `trufflehog`, `pip-audit`, the `lychee` Markdown link
 checker, `pymarkdown`, and the custom `gabriel.prompt_lint` scanner to catch secrets, vulnerable
 dependencies, stale references, style regressions, and prompt-injection red flags in Markdown
-content. Run pre-commit under Python 3.11 or newer for the dependency audit tools.
+content. The dependency audit hooks need Python 3.11 and Python 3.13 on your PATH;
+see [Getting Started](#getting-started).
 Gabriel and its test suite still support Python 3.10, and CI audits that resolved dependency set
 separately.
 The scheduled [`security.yml`](.github/workflows/security.yml) workflow re-runs CodeQL, Semgrep,
