@@ -61,7 +61,8 @@ before committing manual edits so local changes align with the repository style.
 
 ## Testing
 
-Use the Jest suite to exercise viewer interactions in a headless DOM:
+Use the Jest suite to exercise viewer interactions in a headless DOM. Use the latest
+Node.js 20 patch release (at least 20.19) to match CI:
 
 ```bash
 npm ci
@@ -70,3 +71,9 @@ npm run test:ci
 
 The tests load `viewer.js` inside JSDOM, dispatch model events, and verify legend toggles,
 explode offsets, and theme switches to catch regressions before shipping new assets.
+
+The development-only `parse5` override temporarily selects a patched release outside the
+range declared by the Jest DOM dependencies. The parser now uses ESM, which Node.js 20.19
+and later in the 20.x series can load from the test environment. Remove the override when
+both dependency paths resolve to a patched version without it, and verify with
+`npm run test:ci` and `npm audit --audit-level=high`.
