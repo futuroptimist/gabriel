@@ -10,7 +10,8 @@ try:
 except ModuleNotFoundError as exc:
     message = (
         "Sphinx is required to build the API documentation. "
-        "Install it with 'pip install -r requirements.txt' or 'pip install \"gabriel[docs]\"'."
+        "In a Python 3.13+ environment, run 'python -m pip install -r requirements-sphinx.txt' "
+        "from the checkout or 'python -m pip install \"gabriel[docs]\"'."
     )
     raise SystemExit(message) from exc
 

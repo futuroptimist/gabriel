@@ -123,6 +123,21 @@ jobs:
           set -euo pipefail
           sudo install -o root -g root -m 0555 trusted-workflow/.github/scripts/claude-validate.sh /usr/local/bin/gabriel-claude-validate
 
+      - name: Set up isolated Sphinx tooling
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install docs dependencies from the trusted revision
+        run: |
+          set -euo pipefail
+          docs_venv="$RUNNER_TEMP/gabriel-sphinx"
+          python -m venv "$docs_venv"
+          "$docs_venv/bin/python" -m pip install \
+            -r trusted-workflow/requirements-runtime.txt \
+            -r trusted-workflow/requirements-sphinx.txt
+          printf 'GABRIEL_SPHINX_PYTHON=%s\n' "$docs_venv/bin/python" >> "$GITHUB_ENV"
+
       - name: Checkout same-repository PR commit
         uses: actions/checkout@v4
         with:
@@ -227,6 +242,21 @@ jobs:
         run: |
           set -euo pipefail
           sudo install -o root -g root -m 0555 trusted-workflow/.github/scripts/claude-validate.sh /usr/local/bin/gabriel-claude-validate
+
+      - name: Set up isolated Sphinx tooling
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install docs dependencies from the trusted revision
+        run: |
+          set -euo pipefail
+          docs_venv="$RUNNER_TEMP/gabriel-sphinx"
+          python -m venv "$docs_venv"
+          "$docs_venv/bin/python" -m pip install \
+            -r trusted-workflow/requirements-runtime.txt \
+            -r trusted-workflow/requirements-sphinx.txt
+          printf 'GABRIEL_SPHINX_PYTHON=%s\n' "$docs_venv/bin/python" >> "$GITHUB_ENV"
 
       - name: Checkout repository
         uses: actions/checkout@v4

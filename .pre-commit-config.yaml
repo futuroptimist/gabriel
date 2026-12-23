@@ -82,6 +82,12 @@ repos:
         language_version: python3.11
         additional_dependencies: ["filelock>=4.2.1"]
         args: ["--requirement", "requirements.txt"]
+      - id: pip-audit
+        alias: pip-audit-sphinx
+        name: Audit Sphinx dependencies
+        language_version: python3.13
+        additional_dependencies: ["filelock>=4.2.1"]
+        args: ["--requirement", "requirements-sphinx.txt"]
   - repo: https://github.com/jackdewinter/pymarkdown
     rev: v0.9.16
     hooks:
