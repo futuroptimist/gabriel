@@ -153,9 +153,19 @@ def test_claude_validation_provisions_isolated_sphinx_before_runtime_setup() -> 
         docs_setup = names.index("Set up isolated Sphinx tooling")
         docs_install = names.index("Install docs dependencies from the trusted revision")
         runtime = names.index("Setup Python")
-        assert docs_setup < docs_install < runtime < names.index("Install validation dependencies")
+        checkout_name = next(
+            name
+            for name in ("Checkout same-repository PR commit", "Checkout repository")
+            if name in names
+        )
+        checkout = names.index(checkout_name)
+        assert names.index("Checkout trusted workflow revision") < docs_setup
+        assert docs_setup < docs_install < checkout < runtime
+        assert runtime < names.index("Install validation dependencies")
         assert steps[docs_setup]["with"]["python-version"] == "3.13"
         assert steps[runtime]["with"]["python-version"] == "3.11"
         assert "-r trusted-workflow/requirements-sphinx.txt" in steps[docs_install]["run"]
         assert "GABRIEL_SPHINX_PYTHON=" in steps[docs_install]["run"]
+        assert 'docs_venv="$RUNNER_TEMP/gabriel-sphinx"' in steps[docs_install]["run"]
+        assert not any("trusted-workflow/" in step.get("run", "") for step in steps[checkout:])
     assert len(callers) == 2
