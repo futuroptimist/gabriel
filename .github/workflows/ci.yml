@@ -44,6 +44,10 @@ jobs:
         run: npm run lint:commits
       - name: Run viewer lint
         run: npm run lint
+      - name: Make the Python 3.13 docs audit interpreter available
+        run: |
+          uv python install 3.13
+          uv python dir --bin >> "$GITHUB_PATH"
       - name: Run pre-commit
         run: |
           uv tool install --python 3.11 --with 'filelock>=4.2.1' pre-commit
