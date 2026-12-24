@@ -83,7 +83,8 @@ Activate the environment and run `pytest` with coverage enabled:
 python -m pytest --cov=gabriel --cov-report=term-missing
 ```
 
-Run the WebGL viewer unit tests to exercise DOM interactions under Jest:
+Run the WebGL viewer unit tests to exercise DOM interactions under Jest. Use the latest
+Node.js 20 patch release (at least 20.19) to match CI:
 
 ```bash
 npm ci
