@@ -312,6 +312,9 @@ def test_dockerfile_avoids_runtime_apt_upgrade() -> None:
     dockerfile = Path("docker/Dockerfile").read_text(encoding="utf-8")
 
     assert "apt-get upgrade" not in dockerfile  # nosec B101
+    assert 'set -- "$@" libc-bin libc6' in dockerfile  # nosec B101
+    upgrade = 'apt-get install -y --no-install-recommends --only-upgrade "$@"'
+    assert upgrade in dockerfile  # nosec B101
 
 
 def test_pyproject_includes_egress_allowlist_package_data() -> None:
