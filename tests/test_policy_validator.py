@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import os
-import stat
 import subprocess  # nosec B404
+import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -356,7 +357,7 @@ validators:
     )
     script = REPO_ROOT / "scripts" / "validate_policy.py"
     result = subprocess.run(
-        [str(script), str(policy_path)],
+        [sys.executable, str(script), str(policy_path)],
         check=False,
         capture_output=True,
         text=True,
@@ -379,7 +380,7 @@ validators:
     )
     script = REPO_ROOT / "scripts" / "validate_policy.py"
     result = subprocess.run(
-        [str(script), str(policy_path)],
+        [sys.executable, str(script), str(policy_path)],
         check=False,
         capture_output=True,
         text=True,
@@ -390,11 +391,10 @@ validators:
     assert "ERROR" in result.stderr
 
 
-def test_validate_policy_script_is_executable() -> None:
-    script = REPO_ROOT / "scripts" / "validate_policy.py"
-    assert script.exists()
-    mode = script.stat().st_mode
-    assert mode & stat.S_IXUSR
+def test_validate_policy_script_is_executable(
+    assert_repo_script_executable: Callable[[Path], None],
+) -> None:
+    assert_repo_script_executable(REPO_ROOT / "scripts" / "validate_policy.py")
 
 
 def test_load_policy_document_rejects_non_mapping(tmp_path: Path) -> None:

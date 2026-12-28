@@ -1,1 +1,2 @@
 dict/allow.txt text eol=lf diff
+scripts/setup.sh text eol=lf
