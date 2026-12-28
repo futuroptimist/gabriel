@@ -803,8 +803,11 @@ We use `AGENTS.md` to outline repository-specific instructions for automated age
 The repository includes GitHub Actions workflows for linting, testing, documentation, and recurring security sweeps.
 `flake8` and `bandit` catch style issues and common security mistakes, while coverage results are
 uploaded to [Codecov](https://codecov.io/) and the latest coverage badge is committed to
-[coverage.svg](coverage.svg) after tests run. Coverage builds now exercise Linux, macOS, and Windows
-runners to surface platform-specific issues before they reach `main`.
+[coverage.svg](coverage.svg) after tests run. Coverage builds exercise Linux, macOS, and Windows
+for both supported Python versions. Every matrix cell must pass pytest and the 100% Python
+coverage floor before generating a badge. Only the Linux cells upload the Python and viewer
+coverage reports to Codecov; a missing report or failed upload fails that cell. The badge is
+committed to `main` only after the Linux Python 3.10 cell succeeds.
 pre-commit hooks also run `detect-secrets`, `trufflehog`, `pip-audit`, the `lychee` Markdown link
 checker, `pymarkdown`, and the custom `gabriel.prompt_lint` scanner to catch secrets, vulnerable
 dependencies, stale references, style regressions, and prompt-injection red flags in Markdown

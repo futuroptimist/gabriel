@@ -44,7 +44,7 @@ def test_find_hidden_characters_tracks_line_numbers() -> None:
 
 def test_scan_paths_groups_findings(tmp_path: Path) -> None:
     file_path = tmp_path / "example.txt"
-    file_path.write_text(f"safe{ZWSP}text")
+    file_path.write_text(f"safe{ZWSP}text", encoding="utf-8")
     grouped = scan_paths([file_path])
     assert file_path in grouped  # nosec B101
     assert grouped[file_path][0].path == file_path  # nosec B101
@@ -52,7 +52,7 @@ def test_scan_paths_groups_findings(tmp_path: Path) -> None:
 
 def test_format_findings_creates_report(tmp_path: Path) -> None:
     file_path = tmp_path / "report.txt"
-    file_path.write_text(f"safe{RLM}text")
+    file_path.write_text(f"safe{RLM}text", encoding="utf-8")
     findings = scan_paths([file_path])
     report = format_findings(findings)
     assert "report.txt" in report  # nosec B101
@@ -61,7 +61,7 @@ def test_format_findings_creates_report(tmp_path: Path) -> None:
 
 def test_main_reports_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     file_path = tmp_path / "hidden.txt"
-    file_path.write_text(f"value{WORD_JOINER}")
+    file_path.write_text(f"value{WORD_JOINER}", encoding="utf-8")
     exit_code = main([str(file_path)])
     captured = capsys.readouterr()
     assert exit_code == 1  # nosec B101
@@ -71,7 +71,7 @@ def test_main_reports_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str
 
 def test_main_respects_allow_list(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     file_path = tmp_path / "allowed.txt"
-    file_path.write_text(f"value{ZWSP}")
+    file_path.write_text(f"value{ZWSP}", encoding="utf-8")
     exit_code = main(["--allow", "U+200B", str(file_path)])
     captured = capsys.readouterr()
     assert exit_code == 0  # nosec B101
@@ -203,7 +203,7 @@ def test_html_text_extractor_skips_suppressed_branches() -> None:
 
 def test_main_handles_no_findings(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     file_path = tmp_path / "clean.txt"
-    file_path.write_text("all clear")
+    file_path.write_text("all clear", encoding="utf-8")
     assert main([str(file_path)]) == 0  # nosec B101
     captured = capsys.readouterr()
     assert captured.err == ""  # nosec B101
