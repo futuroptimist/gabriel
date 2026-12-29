@@ -4,6 +4,7 @@ on:
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
@@ -26,6 +27,7 @@ jobs:
         uses: github/codeql-action/analyze@v4
 
   semgrep:
+    if: github.event_name != 'pull_request'
     name: Semgrep Scan
     runs-on: ubuntu-latest
     steps:
@@ -41,6 +43,7 @@ jobs:
         run: semgrep scan --config config/semgrep/rules.yaml --metrics=off
 
   dependency-audits:
+    if: github.event_name != 'pull_request'
     name: Dependency Audits
     runs-on: ubuntu-latest
     steps:
@@ -64,6 +67,7 @@ jobs:
         run: npm audit --audit-level=high
 
   sphinx-dependency-audit:
+    if: github.event_name != 'pull_request'
     name: Sphinx Dependency Audit
     runs-on: ubuntu-latest
     steps:

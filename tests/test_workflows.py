@@ -114,3 +114,47 @@ def test_mkdocs_pages_deploys_only_when_pages_is_enabled() -> None:
         upload_step["if"]
         == "github.event_name != 'pull_request' && steps.pages.outputs.enabled == 'true'"
     )
+
+
+def test_security_codeql_configuration_is_present_on_pull_requests() -> None:
+    """Match every scheduled CodeQL configuration on pull requests without extra audits."""
+    workflow = load_workflow("security.yml")
+    # PyYAML's YAML 1.1 loader reads the unquoted GitHub Actions 'on' key as True.
+    assert workflow[True] == {
+        "schedule": [{"cron": "0 6 * * 1"}],
+        "workflow_dispatch": None,
+        "pull_request": None,
+    }
+    assert workflow["permissions"] == {"contents": "read", "security-events": "write"}
+
+    jobs = workflow["jobs"]
+    assert set(jobs) == {"codeql", "semgrep", "dependency-audits", "sphinx-dependency-audit"}
+    codeql = jobs["codeql"]
+    assert "if" not in codeql
+    assert "permissions" not in codeql
+    assert "continue-on-error" not in codeql
+    assert codeql["runs-on"] == "ubuntu-latest"
+    assert codeql["steps"] == [
+        {"name": "Check out repository", "uses": "actions/checkout@v7"},
+        {
+            "name": "Initialize CodeQL",
+            "uses": "github/codeql-action/init@v4",
+            "with": {"languages": "python,javascript"},
+        },
+        {"name": "Autobuild", "uses": "github/codeql-action/autobuild@v4"},
+        {"name": "Perform CodeQL Analysis", "uses": "github/codeql-action/analyze@v4"},
+    ]
+    for job_id in ("semgrep", "dependency-audits", "sphinx-dependency-audit"):
+        assert jobs[job_id]["if"] == "github.event_name != 'pull_request'"
+        assert "continue-on-error" not in jobs[job_id]
+
+
+def test_existing_primary_codeql_workflow_keeps_main_and_pr_checks() -> None:
+    """Keep the existing Python scan while qualifying the scheduled configuration."""
+    workflow = load_workflow("codeql.yml")
+    assert workflow[True] == {"push": {"branches": ["main"]}, "pull_request": None}
+    assert workflow["permissions"] == {"contents": "read", "security-events": "write"}
+    job = workflow["jobs"]["analyze"]
+    assert "if" not in job
+    assert "continue-on-error" not in job
+    assert job["steps"][-1]["uses"] == "github/codeql-action/analyze@v4"
